@@ -1,1 +1,1139 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Školský Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-inner: #0b1120;
+            --border-card: #334155;
+            --border-soft: rgba(148, 163, 184, 0.18);
+            --text-main: #f8fafc;
+            --text-sub: #cbd5e1;
+            --text-muted: #94a3b8;
+            --purple: #c084fc;
+            --purple-deep: #a855f7;
+            --cyan: #38bdf8;
+        }
+
+        html,
+        body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            height: 100vh;
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
+        }
+
+        .hlavna-cast {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            min-height: 0;
+        }
+
+        .karta {
+            position: relative;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 24px 28px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.4);
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .nadpis-sekcie {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            color: #38bdf8;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #334155;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .prava-strana .nadpis-sekcie {
+            color: var(--purple);
+        }
+
+        /* Rozdelenie Jožovej strany: viac miesta pre SUPLOVANIE, vyhradený priestor pre JEDÁLNIČEK */
+        .jozo-sekcie {
+            flex: 1;
+            display: grid;
+            grid-template-rows: 3.6fr 1fr;
+            gap: 14px;
+            min-height: 0;
+        }
+
+        .jozo-karta {
+            padding: 12px 16px;
+            border-radius: 12px;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+            overflow-y: auto;
+        }
+
+        .jozo-nadpis {
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .sekcia-den-datum {
+            font-size: 0.82rem;
+            color: #94a3b8;
+            margin-top: 2px;
+            margin-bottom: 4px;
+        }
+
+        .jozo-karta-jedalnicek {
+            padding: 8px 14px;
+            overflow: hidden;
+        }
+
+        .jedalnicek-datum {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            margin-top: 1px;
+            margin-bottom: 3px;
+            line-height: 1.1;
+        }
+
+        .jedalnicek-obsah {
+            flex: 1;
+            margin-top: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 4px;
+        }
+
+        .jedalnicek-polozka {
+            display: block;
+            padding: 5px 10px;
+            border-radius: 8px;
+            background-color: #1e293b;
+            border-left: 4px solid #4ade80;
+            font-size: 0.9rem;
+            line-height: 1.2;
+            white-space: normal;
+            overflow-wrap: break-word;
+            word-break: break-word;
+        }
+
+        .suplovanie-zoznam {
+            margin-top: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .suplovanie-trieda-blok {
+            background-color: #1e293b;
+            border-radius: 8px;
+            padding: 6px 10px;
+            border-left: 3px solid #facc15;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .suplovanie-trieda-nadpis {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #facc15;
+        }
+
+        .suplovanie-polozka {
+            font-size: 0.88rem;
+            line-height: 1.25;
+            color: #e2e8f0;
+            padding-left: 8px;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .farba-biela { color: #f8fafc; }
+        .farba-siva { color: #94a3b8; }
+        .farba-azurova { color: #38bdf8; }
+        .farba-zelena { color: #4ade80; }
+        .farba-zlta { color: #facc15; }
+        .farba-oranzova { color: #fb923c; }
+        .farba-cervena { color: #d10d0d; }
+        .farba-fialova { color: #c084fc; }
+        .farba-ruzova { color: #f472b6; }
+        .farba-slabocervena { color: rgb(153, 18, 45); }
+
+        /* Pravá strana – flipbook nástenka */
+        .pocitadlo-stran {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-main);
+            background-color: var(--bg-main);
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            padding: 5px 14px;
+            border-radius: 999px;
+            letter-spacing: 0.3px;
+            flex-shrink: 0;
+        }
+
+        .flip-stage {
+            flex: 1;
+            min-height: 0;
+            perspective: 1800px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            position: relative;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 6px;
+            background-color: var(--bg-main);
+            border: 1px solid var(--border-card);
+            border-radius: 999px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--purple-deep), var(--purple), var(--cyan));
+            border-radius: 999px;
+            transition: width 0.1s linear;
+        }
+
+        .flip-card {
+            flex: 1;
+            min-height: 0;
+            position: relative;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition:
+                transform 0.72s cubic-bezier(0.2, 0.85, 0.25, 1),
+                opacity 0.35s ease,
+                box-shadow 0.4s ease;
+            border-radius: 16px;
+            background-color: var(--bg-inner);
+            border: 1px solid var(--border-card);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.05),
+                0 12px 26px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flip-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 20px;
+            background: linear-gradient(90deg, rgba(2, 6, 23, 0.55), transparent);
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .flip-card.is-flipping-out {
+            transform: rotateY(-62deg) scale(0.975);
+            opacity: 0.15;
+            box-shadow: 18px 12px 32px rgba(0, 0, 0, 0.6);
+        }
+
+        .flip-card.is-flipping-in {
+            transform: rotateY(36deg) scale(0.985);
+            opacity: 0.15;
+            transition: none;
+        }
+
+        .flip-content {
+            width: 100%;
+            height: 100%;
+            padding: 16px 18px 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .slide-image,
+        .slide-canvas {
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            user-select: none;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .text-slide {
+            width: 100%;
+            height: 100%;
+            padding: 28px 34px;
+            border-radius: 14px;
+            background-color: #131c31;
+            border: 1px solid var(--border-soft);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 18px;
+            overflow-y: auto;
+        }
+
+        .text-slide-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-soft);
+        }
+
+        .text-slide-badge {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+
+        .text-slide-nadpis {
+            font-size: 1.7rem;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+
+        .text-slide-obsah {
+            font-size: 1.35rem;
+            line-height: 1.6;
+            color: var(--text-main);
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .accent-purple .text-slide-nadpis { color: #d8b4fe; }
+        .accent-purple .text-slide-badge {
+            background-color: rgba(192, 132, 252, 0.16);
+            color: #e9d5ff;
+            border: 1px solid rgba(192, 132, 252, 0.45);
+        }
+
+        .accent-cyan .text-slide-nadpis { color: #7dd3fc; }
+        .accent-cyan .text-slide-badge {
+            background-color: rgba(56, 189, 248, 0.16);
+            color: #bae6fd;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+
+        .accent-orange .text-slide-nadpis { color: #fdba74; }
+        .accent-orange .text-slide-badge {
+            background-color: rgba(251, 146, 60, 0.16);
+            color: #fed7aa;
+            border: 1px solid rgba(251, 146, 60, 0.45);
+        }
+
+        .accent-green .text-slide-nadpis { color: #86efac; }
+        .accent-green .text-slide-badge {
+            background-color: rgba(74, 222, 128, 0.16);
+            color: #bbf7d0;
+            border: 1px solid rgba(74, 222, 128, 0.45);
+        }
+
+        .accent-red .text-slide-nadpis { color: #fca5a5; }
+        .accent-red .text-slide-badge {
+            background-color: rgba(248, 113, 113, 0.16);
+            color: #fecaca;
+            border: 1px solid rgba(248, 113, 113, 0.45);
+        }
+
+        .hover-controls {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            display: flex;
+            gap: 6px;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 10;
+        }
+
+        .flip-card:hover .hover-controls {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .ctrl-btn {
+            background-color: rgba(15, 23, 42, 0.92);
+            color: var(--text-main);
+            border: 1px solid var(--border-card);
+            border-radius: 10px;
+            padding: 6px 11px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .ctrl-btn:hover {
+            border-color: var(--purple);
+            color: var(--purple);
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .empty-state strong {
+            color: var(--purple);
+            font-size: 1.25rem;
+        }
+
+        .flip-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            font-size: 0.96rem;
+            color: var(--text-muted);
+            padding-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .slide-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--text-sub);
+            font-weight: 600;
+        }
+
+        .slide-dots {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+        }
+
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background-color: var(--border-card);
+            transition: width 0.25s ease, border-radius 0.25s ease, background-color 0.25s ease;
+        }
+
+        .dot.active {
+            width: 22px;
+            border-radius: 999px;
+            background-color: var(--purple);
+        }
+
+        .spodna-lista {
+            height: 92px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 18px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #e2e8f0;
+            flex-shrink: 0;
+        }
+
+        .lista-ostrovcek {
+            height: 100%;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 18px;
+            padding: 0 24px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            white-space: nowrap;
+        }
+
+        .ostrovcek-lavo {
+            justify-content: flex-start;
+        }
+
+        .ostrovcek-hodiny {
+            justify-content: center;
+            padding: 0 32px;
+        }
+
+        .ostrovcek-pravo {
+            justify-content: flex-end;
+        }
+
+        .hodiny-velke {
+            font-family: Impact, sans-serif;
+            font-size: 4rem;
+            font-weight: 400;
+            letter-spacing: 3px;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+    <main class="hlavna-cast">
+
+        <section class="karta lava-strana">
+            <div class="jozo-sekcie">
+                <article class="jozo-karta">
+                    <h3 class="jozo-nadpis farba-zlta">SUPLOVANIE</h3>
+                    <div id="suplovanie-obsah" class="suplovanie-zoznam">
+                        <p class="farba-siva">Načítavam suplovanie...</p>
+                    </div>
+                </article>
+
+                <article class="jozo-karta jozo-karta-jedalnicek">
+                    <h3 class="jozo-nadpis farba-zlta">JEDÁLNIČEK</h3>
+                    <div id="jedalnicek-datum" class="jedalnicek-datum"></div>
+                    <div id="jedalnicek-obsah" class="jedalnicek-obsah">
+                        <p class="farba-siva">Načítavam jedálniček...</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="karta prava-strana">
+            <h2 class="nadpis-sekcie">
+                <span>Nástenka</span>
+                <span class="pocitadlo-stran" id="pocitadlo-stran">0 / 0</span>
+            </h2>
+
+            <div class="flip-stage">
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+
+                <div class="flip-card" id="flip-card">
+                    <div class="hover-controls">
+                        <button type="button" class="ctrl-btn" id="btn-prev" title="Predchádzajúca">◀</button>
+                        <button type="button" class="ctrl-btn" id="btn-pause" title="Pozastaviť / Pokračovať">❚❚</button>
+                        <button type="button" class="ctrl-btn" id="btn-next" title="Ďalšia">▶</button>
+                    </div>
+
+                    <div class="flip-content" id="flip-content">
+                        <div class="empty-state">
+                            <strong>Zatiaľ žiadne aktívne strany</strong>
+                            <span>Pridaj textový oznam alebo nahraj súbor cez /admin</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flip-footer">
+                    <span class="slide-title" id="slide-title">Čaká na obsah</span>
+                    <div class="slide-dots" id="slide-dots"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="spodna-lista">
+        <div class="lista-ostrovcek ostrovcek-lavo">
+            <span id="aktualny-datum">--.--.----</span>
+            <span class="farba-siva">•</span>
+            <span>meniny: <strong class="farba-zlta" id="meniny-text">--</strong></span>
+            <span class="farba-siva">•</span>
+            <span class="farba-zelena" id="teplota-text">-- °C</span>
+        </div>
+
+        <div class="lista-ostrovcek ostrovcek-hodiny">
+            <span id="aktualne-hodiny" class="hodiny-velke farba-azurova">00:00:00</span>
+        </div>
+
+        <div class="lista-ostrovcek ostrovcek-pravo">
+            <span id="stav-hodiny-text">mimo vyučovania</span>
+            <span class="farba-siva">•</span>
+            <span id="zvonenie-text"></span>
+        </div>
+    </footer>
+
+    <script>
+        /* ========== JOŽOVA STRANA (SUPLOVANIE, JEDÁLNIČEK, HODINY, INFO) ========== */
+        const API_BASE = window.location.origin;
+
+        const DNI_V_TYZDNI_SK = [
+            "nedeľa",
+            "pondelok",
+            "utorok",
+            "streda",
+            "štvrtok",
+            "piatok",
+            "sobota"
+        ];
+
+        // Zoznam vyučovacích hodín (začiatok a koniec v minútach od polnoci)
+        // Zosúladené s koncami hodín: 08:45, 09:35, 10:30, 11:35, 12:30, 13:25, 14:15
+        const VYUCOVACIE_HODINY = [
+            { cislo: 1, zaciatok: 8 * 60 + 0,  koniec: 8 * 60 + 45 },
+            { cislo: 2, zaciatok: 8 * 60 + 50, koniec: 9 * 60 + 35 },
+            { cislo: 3, zaciatok: 9 * 60 + 45, koniec: 10 * 60 + 30 },
+            { cislo: 4, zaciatok: 10 * 60 + 50, koniec: 11 * 60 + 35 },
+            { cislo: 5, zaciatok: 11 * 60 + 45, koniec: 12 * 60 + 30 },
+            { cislo: 6, zaciatok: 12 * 60 + 40, koniec: 13 * 60 + 25 },
+            { cislo: 7, zaciatok: 13 * 60 + 30, koniec: 14 * 60 + 15 },
+        ];
+
+        function formatujPocetSekund(sekundy) {
+            const celkoveMinuty = Math.ceil(sekundy / 60);
+            if (celkoveMinuty <= 1) {
+                return sekundy <= 60 ? `${Math.max(1, sekundy)} s` : "1 min";
+            }
+            if (celkoveMinuty < 60) {
+                return `${celkoveMinuty} min`;
+            }
+            const hod = Math.floor(celkoveMinuty / 60);
+            const min = celkoveMinuty % 60;
+            return min > 0 ? `${hod} h ${min} min` : `${hod} h`;
+        }
+
+        function aktualizujStavHodinyAZvonenia(teraz) {
+            const stavEl = document.getElementById("stav-hodiny-text");
+            const zvonenieEl = document.getElementById("zvonenie-text");
+            if (!stavEl || !zvonenieEl) return;
+
+            const denVTyzdnni = teraz.getDay(); // 0 = nedeľa, 6 = sobota
+            const aktualneSekundy = teraz.getHours() * 3600 + teraz.getMinutes() * 60 + teraz.getSeconds();
+
+            if (denVTyzdnni === 0 || denVTyzdnni === 6) {
+                stavEl.innerHTML = 'je <strong class="farba-fialova">víkend</strong>';
+                zvonenieEl.textContent = "";
+                return;
+            }
+
+            const prvaHodinaSec = VYUCOVACIE_HODINY[0].zaciatok * 60;
+            const poslednaHodinaSec = VYUCOVACIE_HODINY[VYUCOVACIE_HODINY.length - 1].koniec * 60;
+
+            if (aktualneSekundy < prvaHodinaSec) {
+                const ostavaSec = prvaHodinaSec - aktualneSekundy;
+                stavEl.innerHTML = 'pred <strong class="farba-fialova">1. hodinou</strong>';
+                zvonenieEl.innerHTML = `zvoní o <strong class="farba-ruzova">${formatujPocetSekund(ostavaSec)}</strong>`;
+                return;
+            }
+
+            if (aktualneSekundy >= poslednaHodinaSec) {
+                stavEl.innerHTML = '<strong class="farba-fialova">po vyučovaní</strong>';
+                zvonenieEl.textContent = "";
+                return;
+            }
+
+            for (let i = 0; i < VYUCOVACIE_HODINY.length; i++) {
+                const h = VYUCOVACIE_HODINY[i];
+                const zacSec = h.zaciatok * 60;
+                const konSec = h.koniec * 60;
+
+                if (aktualneSekundy >= zacSec && aktualneSekundy < konSec) {
+                    const ostavaSec = konSec - aktualneSekundy;
+                    stavEl.innerHTML = `je <strong class="farba-fialova">${h.cislo}. hodina</strong>`;
+                    zvonenieEl.innerHTML = `zvoní o <strong class="farba-ruzova">${formatujPocetSekund(ostavaSec)}</strong>`;
+                    return;
+                }
+
+                if (i < VYUCOVACIE_HODINY.length - 1) {
+                    const dalsia = VYUCOVACIE_HODINY[i + 1];
+                    const dalsiaZacSec = dalsia.zaciatok * 60;
+                    if (aktualneSekundy >= konSec && aktualneSekundy < dalsiaZacSec) {
+                        const ostavaSec = dalsiaZacSec - aktualneSekundy;
+                        stavEl.innerHTML = `je <strong class="farba-fialova">${h.cislo}. prestávka</strong>`;
+                        zvonenieEl.innerHTML = `na hodinu zvoní o <strong class="farba-ruzova">${formatujPocetSekund(ostavaSec)}</strong>`;
+                        return;
+                    }
+                }
+            }
+        }
+
+        function aktualizujCasADatum() {
+            const teraz = new Date();
+            const hh = String(teraz.getHours()).padStart(2, "0");
+            const mm = String(teraz.getMinutes()).padStart(2, "0");
+            const ss = String(teraz.getSeconds()).padStart(2, "0");
+
+            const hodinyEl = document.getElementById("aktualne-hodiny");
+            if (hodinyEl) {
+                hodinyEl.textContent = `${hh}:${mm}:${ss}`;
+            }
+
+            const datumEl = document.getElementById("aktualny-datum");
+            if (datumEl) {
+                const den = teraz.getDate();
+                const mesiac = teraz.getMonth() + 1;
+                const rok = teraz.getFullYear();
+                const denVTyzdnni = DNI_V_TYZDNI_SK[teraz.getDay()];
+                datumEl.textContent = `${den}.${mesiac}.${rok} ${denVTyzdnni}`;
+            }
+
+            aktualizujStavHodinyAZvonenia(teraz);
+        }
+
+        async function nacitajInfoListu() {
+            const meninyEl = document.getElementById("meniny-text");
+            const teplotaEl = document.getElementById("teplota-text");
+            try {
+                const odpoved = await fetch(`${API_BASE}/api/info`, { cache: "no-store" });
+                if (!odpoved.ok) throw new Error(`HTTP ${odpoved.status}`);
+                const data = await odpoved.json();
+
+                if (meninyEl && data.meniny) {
+                    meninyEl.textContent = data.meniny;
+                }
+                if (teplotaEl) {
+                    if (data.teplota !== null && data.teplota !== undefined) {
+                        const znamienko = Number(data.teplota) > 0 ? "+" : "";
+                        teplotaEl.textContent = `${znamienko}${data.teplota} °C`;
+                    } else {
+                        teplotaEl.textContent = "-- °C";
+                    }
+                }
+            } catch (chyba) {
+                if (teplotaEl && teplotaEl.textContent === "-- °C") {
+                    teplotaEl.textContent = "-- °C";
+                }
+            }
+        }
+
+        function escapujHtml(text) {
+            return String(text ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;");
+        }
+
+        function formatujPopisSuplovania(popis) {
+            let text = escapujHtml(popis);
+
+            text = text.replace(
+                /(→\s*)([^,]+)/g,
+                '$1<strong class="farba-zelena">$2</strong>'
+            );
+
+            if (!text.includes("farba-zelena")) {
+                text = text.replace(
+                    /((?:Učiteľ|Ucitel|Suplovanie|Zastupuje):\s*)([^→;]+)/i,
+                    '<strong class="farba-zelena">$1$2</strong>'
+                );
+            }
+            text = text.replace(
+                /((?:Zameniť|Zmenit|Zmeniť|Zamenit)\s+(?:učebňu|ucebnu|učebňu|ucebňu).*)$/i,
+                '<strong class="farba-zlta">$1</strong>'
+            );
+            text = text.replace(
+                /\b(odpadlo)\b/gi,
+                '<strong class="farba-slabocervena">$1</strong>'
+            );
+
+            return text;
+        }
+
+        function zoskupPodlaTried(polozky) {
+            const skupiny = {};
+            for (const item of polozky) {
+                const trieda = item.trieda || "Ostatné";
+                if (!skupiny[trieda]) {
+                    skupiny[trieda] = [];
+                }
+                skupiny[trieda].push(item);
+            }
+            return skupiny;
+        }
+
+        async function nacitajSuplovanie() {
+            const kontajner = document.getElementById("suplovanie-obsah");
+            try {
+                const odpoved = await fetch(`${API_BASE}/api/suplovanie`, { cache: "no-store" });
+                const data = await odpoved.json();
+                const zoznam = data.suplovanie || [];
+                const hlavickaDatumu = data.den_datum
+                    ? `<div class="sekcia-den-datum">${escapujHtml(data.den_datum)}</div>`
+                    : "";
+
+                if (zoznam.length === 0) {
+                    kontajner.innerHTML = `${hlavickaDatumu}<p class="farba-siva">Žiadne zmeny v rozvrhu.</p>`;
+                    return;
+                }
+
+                const skupiny = zoskupPodlaTried(zoznam);
+
+                kontajner.innerHTML =
+                    hlavickaDatumu +
+                    Object.entries(skupiny).map(([trieda, zmenyTriedy]) => {
+                        const riadky = zmenyTriedy.map(z => `
+                            <div class="suplovanie-polozka" title="${escapujHtml(z.hodina)}. hod. – ${escapujHtml(z.popis)}">
+                                <strong>${escapujHtml(z.hodina)}. hod.</strong> – ${formatujPopisSuplovania(z.popis)}
+                            </div>
+                        `).join("");
+
+                        return `
+                            <div class="suplovanie-trieda-blok">
+                                <div class="suplovanie-trieda-nadpis">${escapujHtml(trieda)}</div>
+                                ${riadky}
+                            </div>
+                        `;
+                    }).join("");
+            } catch (chyba) {
+                kontajner.innerHTML = '<p class="farba-cervena">Nepodarilo sa pripojiť k serveru.</p>';
+            }
+        }
+
+        async function nacitajJedalnicek() {
+            const kontajner = document.getElementById("jedalnicek-obsah");
+            const datumEl = document.getElementById("jedalnicek-datum");
+            try {
+                const odpoved = await fetch(`${API_BASE}/api/jedalnicek`, { cache: "no-store" });
+                const data = await odpoved.json();
+                const polozky = (data.polozky || []).slice(0, 2);
+                const datumText = data.den_datum || data.datum || "";
+                if (datumEl) {
+                    datumEl.textContent = datumText;
+                }
+
+                if (polozky.length === 0) {
+                    kontajner.innerHTML = '<p class="farba-siva">Žiadne obedy na zobrazenie.</p>';
+                    return;
+                }
+
+                kontajner.innerHTML = polozky.map(p => `
+                    <div class="jedalnicek-polozka">
+                        <strong class="farba-zelena">${escapujHtml(p.druh)}:</strong> ${escapujHtml(p.nazev)}
+                    </div>
+                `).join("");
+            } catch (chyba) {
+                if (datumEl) {
+                    datumEl.textContent = "";
+                }
+                kontajner.innerHTML = '<p class="farba-cervena">Nepodarilo sa načítať jedálniček.</p>';
+            }
+        }
+
+        aktualizujCasADatum();
+        nacitajInfoListu();
+        nacitajSuplovanie();
+        nacitajJedalnicek();
+
+        setInterval(aktualizujCasADatum, 1000);
+        setInterval(nacitajInfoListu, 60000);
+        setInterval(nacitajSuplovanie, 60000);
+        setInterval(nacitajJedalnicek, 60000);
+
+        /* ========== MATÚŠOVA STRANA (NÁSTENKA / SLIDES) ========== */
+        if (window.pdfjsLib) {
+            pdfjsLib.GlobalWorkerOptions.workerSrc =
+                "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+        }
+
+        const ALLOWED_ACCENTS = new Set(["purple", "cyan", "orange", "green", "red"]);
+
+        let slides = [];
+        let intervalSec = 8;
+        let currentIndex = 0;
+        let currentPdfPage = 1;
+        let currentPdfTotalPages = 1;
+        let isPaused = false;
+        let elapsedMs = 0;
+        let isAnimating = false;
+        let initialized = false;
+
+        const flipCardEl = document.getElementById("flip-card");
+        const flipContentEl = document.getElementById("flip-content");
+        const pocitadloEl = document.getElementById("pocitadlo-stran");
+        const titleEl = document.getElementById("slide-title");
+        const dotsEl = document.getElementById("slide-dots");
+        const progressEl = document.getElementById("progress-fill");
+        const btnPrev = document.getElementById("btn-prev");
+        const btnPause = document.getElementById("btn-pause");
+        const btnNext = document.getElementById("btn-next");
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str ?? "";
+            return div.innerHTML;
+        }
+
+        function sanitizeAccent(accent) {
+            return ALLOWED_ACCENTS.has(accent) ? accent : "purple";
+        }
+
+        function renderDots() {
+            dotsEl.innerHTML = "";
+            if (slides.length <= 1) return;
+            slides.forEach((_, idx) => {
+                const dot = document.createElement("span");
+                dot.className = "dot" + (idx === currentIndex ? " active" : "");
+                dotsEl.appendChild(dot);
+            });
+        }
+
+        function updateMeta() {
+            if (!slides.length) {
+                pocitadloEl.textContent = "0 / 0";
+                titleEl.textContent = "Čaká na obsah";
+                renderDots();
+                return;
+            }
+            const item = slides[currentIndex];
+            pocitadloEl.textContent = `${currentIndex + 1} / ${slides.length}`;
+            if (item.type === "pdf" && currentPdfTotalPages > 1) {
+                titleEl.textContent = `${item.title || "PDF"} (str. ${currentPdfPage}/${currentPdfTotalPages})`;
+            } else {
+                titleEl.textContent = item.title || "";
+            }
+            renderDots();
+        }
+
+        async function renderPdfToCanvas(url, canvas, pageNum = 1) {
+            if (!window.pdfjsLib || !url || !canvas) return;
+            try {
+                const pdf = await pdfjsLib.getDocument(url).promise;
+                currentPdfTotalPages = pdf.numPages || 1;
+                const safePage = Math.max(1, Math.min(pageNum, currentPdfTotalPages));
+                currentPdfPage = safePage;
+                updateMeta();
+
+                const page = await pdf.getPage(safePage);
+                const containerRect = flipContentEl.getBoundingClientRect();
+                const unscaledViewport = page.getViewport({ scale: 1 });
+                const scaleX = (containerRect.width - 16) / unscaledViewport.width;
+                const scaleY = (containerRect.height - 16) / unscaledViewport.height;
+                const scale = Math.max(0.5, Math.min(scaleX, scaleY, 2.5));
+                const viewport = page.getViewport({ scale });
+
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                const ctx = canvas.getContext("2d");
+                await page.render({ canvasContext: ctx, viewport }).promise;
+            } catch (err) {
+                console.error("Chyba vykreslenia PDF:", err);
+                flipContentEl.innerHTML = `
+                    <div class="empty-state">
+                        <strong>Nepodarilo sa načítať PDF</strong>
+                        <span>${escapeHtml(url)}</span>
+                    </div>
+                `;
+            }
+        }
+
+        function renderSlideContent(item, pdfPage = 1) {
+            if (!item) return;
+
+            if (item.type === "text") {
+                const accent = sanitizeAccent(item.accent);
+                flipContentEl.innerHTML = `
+                    <div class="text-slide accent-${accent}">
+                        <div class="text-slide-header">
+                            <span class="text-slide-badge">Oznam</span>
+                            <div class="text-slide-nadpis">${escapeHtml(item.title || "Oznam")}</div>
+                        </div>
+                        <div class="text-slide-obsah">${escapeHtml(item.text || "")}</div>
+                    </div>
+                `;
+            } else if (item.type === "pdf") {
+                flipContentEl.innerHTML = `<canvas class="slide-canvas" id="slide-canvas"></canvas>`;
+                const canvas = document.getElementById("slide-canvas");
+                renderPdfToCanvas(item.url, canvas, pdfPage);
+            } else {
+                const safeUrl = escapeHtml(item.url || "");
+                const safeTitle = escapeHtml(item.title || "");
+                flipContentEl.innerHTML = `<img src="${safeUrl}" alt="${safeTitle}" class="slide-image" id="slide-image">`;
+            }
+        }
+
+        function showSlideImmediate(index, pdfPage = 1) {
+            elapsedMs = 0;
+            progressEl.style.width = "0%";
+            currentPdfPage = pdfPage;
+            currentPdfTotalPages = 1;
+
+            if (!slides.length) {
+                flipContentEl.innerHTML = `
+                    <div class="empty-state">
+                        <strong>Zatiaľ žiadne aktívne strany</strong>
+                        <span>Pridaj textový oznam alebo nahraj súbor cez /admin</span>
+                    </div>
+                `;
+                updateMeta();
+                return;
+            }
+
+            currentIndex = ((index % slides.length) + slides.length) % slides.length;
+            const item = slides[currentIndex];
+            renderSlideContent(item, pdfPage);
+            updateMeta();
+        }
+
+        function advanceStep() {
+            if (!slides.length) return;
+            const activeItem = slides[currentIndex];
+            if (activeItem && activeItem.type === "pdf" && currentPdfPage < currentPdfTotalPages) {
+                flipToSlide(currentIndex, currentPdfPage + 1);
+            } else {
+                flipToSlide(currentIndex + 1, 1);
+            }
+        }
+
+        function flipToSlide(nextIndex, pdfPage = 1) {
+            if (!slides.length || isAnimating) return;
+            const targetIndex = ((nextIndex % slides.length) + slides.length) % slides.length;
+
+            const activeItem = slides[currentIndex];
+            const isSameSlideSamePage =
+                targetIndex === currentIndex &&
+                (!activeItem || activeItem.type !== "pdf" || pdfPage === currentPdfPage);
+
+            if (isSameSlideSamePage) {
+                showSlideImmediate(currentIndex, pdfPage);
+                return;
+            }
+
+            isAnimating = true;
+            elapsedMs = 0;
+            progressEl.style.width = "0%";
+            flipCardEl.classList.add("is-flipping-out");
+
+            setTimeout(() => {
+                currentIndex = targetIndex;
+                currentPdfPage = pdfPage;
+                currentPdfTotalPages = 1;
+                const item = slides[currentIndex];
+                renderSlideContent(item, pdfPage);
+                updateMeta();
+
+                flipCardEl.classList.remove("is-flipping-out");
+                flipCardEl.classList.add("is-flipping-in");
+
+                void flipCardEl.offsetWidth;
+                flipCardEl.classList.remove("is-flipping-in");
+
+                setTimeout(() => {
+                    isAnimating = false;
+                }, 720);
+            }, 350);
+        }
+
+        btnPrev.addEventListener("click", () => {
+            flipToSlide(currentIndex - 1, 1);
+        });
+
+        btnNext.addEventListener("click", () => {
+            advanceStep();
+        });
+
+        btnPause.addEventListener("click", () => {
+            isPaused = !isPaused;
+            btnPause.textContent = isPaused ? "▶" : "❚❚";
+        });
+
+        setInterval(() => {
+            const totalMs = intervalSec * 1000;
+            const hasMultipleSteps =
+                slides.length > 1 ||
+                (slides.length === 1 && slides[0].type === "pdf" && currentPdfTotalPages > 1);
+
+            if (!hasMultipleSteps) {
+                progressEl.style.width = "100%";
+                return;
+            }
+            if (isPaused || isAnimating) return;
+
+            elapsedMs += 100;
+            const pct = Math.min(100, (elapsedMs / totalMs) * 100);
+            progressEl.style.width = `${pct}%`;
+
+            if (elapsedMs >= totalMs) {
+                elapsedMs = 0;
+                advanceStep();
+            }
+        }, 100);
+
+        async function syncWithServer() {
+            try {
+                const res = await fetch("/api/slides", { cache: "no-store" });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const incomingSlides = Array.isArray(data.slides) ? data.slides : [];
+                const incomingInterval = Number(data.interval) || 8;
+
+                const oldSignature = JSON.stringify(
+                    slides.map(s => `${s.id}:${s.title}:${s.text || ""}:${s.accent || ""}:${s.url || ""}`)
+                );
+                const newSignature = JSON.stringify(
+                    incomingSlides.map(s => `${s.id}:${s.title}:${s.text || ""}:${s.accent || ""}:${s.url || ""}`)
+                );
+
+                if (!initialized || oldSignature !== newSignature) {
+                    slides = incomingSlides;
+                    if (currentIndex >= slides.length) {
+                        currentIndex = 0;
+                    }
+                    showSlideImmediate(currentIndex, 1);
+                    initialized = true;
+                }
+                if (incomingInterval !== intervalSec) {
+                    intervalSec = incomingInterval;
+                    elapsedMs = 0;
+                }
+            } catch (err) {
+                console.error("Chyba synchronizácie:", err);
+                if (!initialized) {
+                    showSlideImmediate(0, 1);
+                    initialized = true;
+                }
+            }
+        }
+
+        syncWithServer();
+        setInterval(syncWithServer, 4000);
+    </script>
+</body>
+</html>
